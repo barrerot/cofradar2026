@@ -1,0 +1,55 @@
+Abre un lienzo nuevo, «Cofradar · Tu cofrade». Es una función nueva: al crear la cuenta, cada persona monta su avatar cofrade, como el Bitmoji de Snapchat o los avatares de WhatsApp, pero de Semana Santa. Quien usa Cofradar es muy cofrade: suele ser hermano de una o varias hermandades y le encanta lo suyo (su túnica, su medalla, su papel en la cofradía). El avatar es para enseñarlo, y tiene que ser un gancho y algo que nos diferencie.
+
+EL ESTILO
+- Simpático y cercano, tipo Bitmoji: nada realista. Cabeza algo grande, gesto amable, trazo limpio.
+- Pero en consonancia con Cofradar: los mismos tonos de papel y tinta, la paleta de las estampas, Newsreader e Inter, claro y oscuro. Que se note que es de la misma casa que las estampas y el resto de la app, no un muñeco pegado de otra.
+- Sin brillos, degradados de videojuego ni 3D.
+
+LO QUE NO SE NEGOCIA
+- Respeto. El avatar es la PERSONA que vive la Semana Santa, nunca las imágenes sagradas: ni Cristos, ni Vírgenes, ni pasos caricaturizados. Nada de humor con lo religioso.
+- Los colores de la túnica salen de los datos reales de cada hermandad (abajo), con las tintas aprobadas: negro #1D1A16, blanco (papel), marfil #E6DAC1, verde #2E6046, azul #3B6A97, morado #4E2C5C, burdeos #6B2430, rojo #9E3328, celeste #8DB0CC, marrón #6B4A30. El esparto es material, no color.
+- Sin rankings, sin comparar con nadie y nunca «te falta». Lo que se consigue aparece; lo que no se tiene, no se enseña bloqueado ni en gris.
+- «Soy hermano de…» lo dice cada uno: es «me visto de», no un dato oficial.
+- El sistema de diseño aprobado sigue mandando: el granate solo para «lo tuyo», contraste de 4,5:1, zonas táctiles de 44 px.
+
+LA IDEA, EN DETALLE
+1. Es obligatorio al crear la cuenta, pero rápido: con dos elecciones (papel y hermandad) ya está hecho, en unos 20 segundos. Lo demás es opcional y se retoca cuando quieras desde Mi Cofradar. Sin cuenta, la app se consulta igual que hoy: el avatar solo se pide al crear la cuenta. Quien ya tiene cuenta lo crea la próxima vez que entra.
+2. Dos versiones de tu cofrade:
+   - «De calle»: con su cara (piel, pelo, barba, gafas…) y la medalla de su hermandad.
+   - «De hábito»: vestido según su papel. Un nazareno lleva el antifaz y no se le ve la cara; por eso hace falta la de calle.
+   Dime si lo resolverías de otra forma.
+3. Papeles: nazareno, costalero (costal y faja), capataz (llamador), acólito, músico de banda, mantilla, monaguillo (para los niños) y «de bulla» (el que la ve desde la acera, con su programa de mano). Si falta alguno que tenga sentido, propónlo.
+4. Hermandades: puedes elegir varias. Una es «la tuya» y viste al avatar; las demás se notan en un detalle (otra medalla, un pin…).
+5. Detalles del nazareno: cirio, cruz de penitente, vara o insignia; con capirote o sin él; túnica de cola o con capa; cinturón de esparto o cíngulo, según la hermandad.
+6. Detalles que se consiguen usando la app, enlazados con lo que ya existe (el cargo «en Cofradar», las estampas del álbum, dar fe). Por ejemplo, la vara de diputado de tramo cuando llegas a ese cargo. Propón cuáles, siempre con la regla de arriba.
+
+LOS DATOS (túnicas reales, de docs/design/estampas/fichas.csv)
+- La Macarena · Madrugá: túnica y capa de merino; antifaz de terciopelo morado (Cristo) y verde (Virgen).
+- Los Gitanos · Madrugá: túnica y capa blancas; antifaz de terciopelo morado; cíngulo y botonadura morados.
+- El Gran Poder · Madrugá: túnica de ruán negro de cola; cinturón ancho de esparto.
+- La Hiniesta · Domingo de Ramos: Cristo, túnica blanca de cola, esparto y antifaz de raso azul; Virgen, sotana y antifaz de raso azul con capa de merino.
+- El Cachorro · Viernes Santo: túnica y antifaz negros; capa marfil; cíngulo y botonadura blancos.
+- El Sol · Sábado Santo: túnica crema de cola; antifaz de sarga verde oscuro con esclavina; esparto ancho.
+- La Cena · Domingo de Ramos: túnica y antifaz de cola de lienzo blanco; botonadura roja; cinturón de esparto.
+Lo personal va rotulado «Ejemplo»: alias «Cirio_de_San_Lorenzo», hermano nº 214 de Cofradar, cargo Diputado de tramo, 14 estampas.
+
+FORMATO
+Móvil de 390 × 844, claro y oscuro donde se indica.
+
+PÁGINAS
+A. EL PERSONAJE. El estilo, las proporciones y las piezas: cara, pelo, cuerpo, cada papel. El mismo avatar a 40, 72 y 160 px y entero.
+B. LAS TÚNICAS. Un nazareno de cada una de las siete hermandades de arriba, fiel a su descripción, para ver que el sistema funciona con datos reales.
+C. CREAR TU COFRADE, al dar de alta la cuenta. El paso rápido (papel y hermandad) y la pantalla de «Ya está», con el botón para seguir y el de «Personalizar más».
+D. PERSONALIZAR. El editor completo: cara, pelo, papel, hermandades, detalles. En claro y en oscuro.
+E. DÓNDE APARECE:
+   - el carnet de Mi Cofradar (con cuenta, la orla granate que ya existe);
+   - el trivial online: tú contra el cofrade de tu rival;
+   - una cuadrilla: sus miembros, cada uno con su túnica;
+   - «Tu Semana Santa», la tarjeta para compartir en redes (1080 × 1920), con el avatar dentro.
+F. LO QUE SE CONSIGUE. Cómo aparece un detalle nuevo cuando se consigue, sin «te falta».
+
+AL TERMINAR, dime:
+- cómo has resuelto la cara del nazareno con antifaz;
+- qué papeles y detalles propones, y de dónde sale cada detalle que se consigue;
+- qué choca con lo aprobado, si algo;
+- cómo lo construirías por piezas (capas SVG) para que se puedan combinar todas las opciones y las 72 hermandades.
