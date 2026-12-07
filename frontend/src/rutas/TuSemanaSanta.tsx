@@ -7,6 +7,8 @@ import { dibujarTarjeta, nombreImagen } from "../datos/imagenTarjeta";
 import { useSesion } from "../datos/sesion";
 import type { EstadoJornada } from "../fixture";
 import { DarFe } from "./DarFe";
+import { TuCofrade } from "../cofrade/TuCofrade";
+import { useCofrade } from "../datos/cofrade";
 import { Cirio } from "./PreguntaDelDia";
 
 /**
@@ -52,6 +54,7 @@ export function FilaTuSemanaSanta() {
 /** La tarjeta, como estampa de recuerdo. Siempre en claro: es la que se comparte. */
 export function TarjetaAno({ t }: { t: Tarjeta }) {
   const hermano = lineaHermano(t);
+  const { cofrade } = useCofrade();
   return (
     <figure className="cf-ano-tarjeta" data-theme="light" aria-label={`Tu Semana Santa ${t.anio}`}>
       <div className="cf-ano-filete">
@@ -68,6 +71,11 @@ export function TarjetaAno({ t }: { t: Tarjeta }) {
               ))}
           </h2>
           {hermano ? <p className="cf-ano-hermano">{hermano}</p> : null}
+          {cofrade ? (
+            <span className="cf-ano-cofrade">
+              <TuCofrade cofrade={cofrade} etiqueta="Tu cofrade" />
+            </span>
+          ) : null}
         </header>
         <ul className="cf-ano-lineas">
           {t.lineas.map((l) => (
@@ -90,6 +98,7 @@ export function TarjetaAno({ t }: { t: Tarjeta }) {
 
 /** «Compartir» con su hoja (28) y «Guardar imagen». La imagen se hace en el teléfono, al pedirla. */
 function Acciones({ t }: { t: Tarjeta }) {
+  const { cofrade } = useCofrade();
   const [imagen, setImagen] = useState<{ blob: Blob; url: string } | null>(null);
   const [abierta, setAbierta] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -97,7 +106,7 @@ function Acciones({ t }: { t: Tarjeta }) {
   useEffect(() => {
     let vivo = true;
     let url: string | null = null;
-    void dibujarTarjeta(t)
+    void dibujarTarjeta(t, cofrade)
       .then((blob) => {
         if (!vivo) return;
         url = URL.createObjectURL(blob);
@@ -108,7 +117,7 @@ function Acciones({ t }: { t: Tarjeta }) {
       vivo = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [t]);
+  }, [t, cofrade]);
 
   const guardar = () => {
     if (!imagen) return;

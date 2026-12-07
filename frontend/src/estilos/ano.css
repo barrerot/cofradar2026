@@ -231,3 +231,11 @@
   line-height: var(--cf-leading-xl);
   font-weight: 600;
 }
+
+/* F-60: tu cofrade, de hábito, en la tarjeta */
+.cf-ano-cofrade {
+  display: block;
+  width: 26%;
+  aspect-ratio: 200 / 320;
+  margin: 0 0 var(--cf-space-4);
+}

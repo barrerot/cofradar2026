@@ -1,4 +1,6 @@
 import { TRAZOS, type NombreTrazo } from "../marco/trazos";
+import { svgCofrade } from "../cofrade/dibujo";
+import type { Cofrade } from "../cofrade/tipos";
 import { lineaHermano, tituloTarjeta, type ClaveLinea, type Tarjeta } from "./ano";
 
 /**
@@ -84,7 +86,19 @@ function rayita(ctx: CanvasRenderingContext2D, y: number) {
   ctx.fillRect(ANCHO / 2 - 34, y, 68, 3);
 }
 
-export async function dibujarTarjeta(t: Tarjeta): Promise<Blob> {
+/** El cofrade de hábito (F-60), como imagen para el canvas; null si no se puede. */
+function imagenCofrade(c: Cofrade): Promise<HTMLImageElement | null> {
+  const svg = svgCofrade(c, "habito", { conseguidos: new Set(c.puestos) }).replace("<svg ", '<svg width="400" height="640" ');
+  return new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = () => ok(null);
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+
+export async function dibujarTarjeta(t: Tarjeta, cofrade?: Cofrade | null): Promise<Blob> {
+  const figura = cofrade ? await imagenCofrade(cofrade) : null;
   // Las fuentes de la app, ya cargadas o a punto: sin ellas, el canvas tiraría de las del sistema
   await Promise.all(
     [`600 48px ${SANS}`, `500 38px ${SANS}`, `600 84px ${SERIF}`, `700 36px ${SANS}`].map((f) => document.fonts.load(f).catch(() => [])),
@@ -139,15 +153,24 @@ export async function dibujarTarjeta(t: Tarjeta): Promise<Blob> {
       y += 56;
     }
   }
-  const arriba = y;
-
   // Las líneas del año, alineadas a la izquierda con su icono, en el centro del hueco que queda
   ctx.font = `600 48px ${SANS}`;
   const partes = t.lineas.map((l) => ({ l, r: renglones(ctx, l.texto, 680) }));
   const RENGLON = 70;
-  const ENTRE = 48;
+  const ENTRE = figura ? 28 : 48; // con el cofrade, las líneas más juntas para que quepa
   const alto = 2 + 70 + partes.reduce((s, p) => s + p.r.length * RENGLON, 0) + ENTRE * (partes.length - 1);
   const abajo = 1640;
+
+  // F-60: tu cofrade, de hábito, entre el alias y las líneas, del tamaño que deje el hueco (si es muy poco, no va)
+  if (figura) {
+    const hueco = Math.min(336, abajo - alto - 60 - (y + 8) - 24);
+    if (hueco >= 200) {
+      y += 8;
+      ctx.drawImage(figura, ANCHO / 2 - (hueco * 200) / 320 / 2, y, (hueco * 200) / 320, hueco);
+      y += hueco + 24;
+    }
+  }
+  const arriba = y;
   y = Math.max(arriba + 60, arriba + (abajo - arriba - alto) / 2);
   ctx.fillStyle = C.divisor;
   ctx.fillRect(144, y, ANCHO - 288, 2);
