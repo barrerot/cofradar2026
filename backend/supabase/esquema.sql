@@ -407,9 +407,8 @@ alter table trivial_cola       enable row level security;
 alter table trivial_partida    enable row level security;
 alter table trivial_jugada     enable row level security;
 
--- La revancha (F-52) es otro origen de partida. Para las bases creadas antes de que existiera:
-alter table trivial_partida drop constraint if exists trivial_partida_origen_check;
-alter table trivial_partida add constraint trivial_partida_origen_check check (origen in ('invitacion', 'cola', 'revancha'));
+-- La revancha (F-52) y el reto de cuadrilla (F-57) son otros orígenes de partida. La regla completa se pone
+-- más abajo, con las cuadrillas: ponerla aquí sin 'cuadrilla' fallaría en cuanto haya partidas de cuadrilla.
 
 -- Revancha (F-52): al acabar una partida, uno de los dos se la pide al otro. Llega a su bandeja, vale 72
 -- horas y solo hay una pendiente por pareja. Si la acepta, empieza una partida normal (origen 'revancha').
