@@ -25,3 +25,11 @@ Claude Design hizo el sistema en el lienzo «Cofradar · Las estampas»: marco, 
 
   No hace falta volver a publicar la app.
 - **Antes de lanzar:** varias fotos son de blogs y de fotógrafos, con su marca de agua. Para la versión pública harán falta fotos propias o con permiso.
+
+## Las túnicas por piezas (Tu cofrade, F-60)
+
+`tunicas-piezas.csv` separa la túnica de cada hermandad en piezas para vestir al avatar: prenda, túnica, cola, capa, antifaz, esclavina, escapulario, cintura con su color, botonadura y otros. Si la ficha distingue Cristo y Virgen, va una fila por tramo.
+
+- Lo sale de `fichas.csv` y de las reglas de cada hermandad en su web (`~/.cofradar/webs`), separado a mano en `tunicas-piezas.py`: si cambia algo, se edita ahí y se vuelve a generar.
+- Vacío: la ficha no nombra esa pieza y se dibuja sin ella. «sin dato»: la pieza está, pero no sabemos su color. Se dibuja neutra (el antifaz, del color de la túnica) y nunca se inventa.
+- 07/12/2026: las reglas corrigen dos fichas. Torreblanca viste túnica y antifaz morados con capa blanca, y Montserrat tiene túnica blanca en el tramo de Cristo y crema en el de Virgen. Sus estampas cambian de color.
