@@ -18,7 +18,7 @@ import { DarFe } from "./DarFe";
 import { FilaTuSemanaSanta } from "./TuSemanaSanta";
 import { SelectorJornada } from "./SelectorJornada";
 import { TarjetaCargo } from "./Cargo";
-import { CofradeEnCarnet } from "./TuCofrade";
+import { CofradeEnCarnet, EstrenoCofrade } from "./TuCofrade";
 import { Estampa } from "./Estampa";
 
 /**
@@ -66,6 +66,7 @@ export function MiCofradar({ estado }: { estado: EstadoJornada }) {
     >
       <div className="cf-mi">
         <AvisoEntrada motivo="mi-cofradar" />
+        {con ? <EstrenoCofrade /> : null}
         {eliminada && !con ? (
           <div className="cf-aviso-entrada" role="status">
             <Icono nombre="informativo" tamano={20} />

@@ -9,9 +9,9 @@ import { cabecerasSesion, useSesion } from "./sesion";
  *   undefined  aún no se sabe (o sin conexión)
  *   null       la cuenta todavía no lo ha creado: toca crearlo (obligatorio)
  */
-type Estado = { usuario: string | null; cofrade: Cofrade | null | undefined };
+type Estado = { usuario: string | null; cofrade: Cofrade | null | undefined; conseguidos: Set<string> };
 
-let estado: Estado = { usuario: null, cofrade: undefined };
+let estado: Estado = { usuario: null, cofrade: undefined, conseguidos: new Set() };
 const oyentes = new Set<() => void>();
 const avisar = () => oyentes.forEach((f) => f());
 let pidiendo: string | null = null;
@@ -22,9 +22,9 @@ async function pedir(usuario: string) {
   try {
     const r = await fetch("/api/yo/cofrade", { headers: { Accept: "application/json", ...(await cabecerasSesion()) } });
     if (!r.ok) return;
-    const d = (await r.json()) as { cofrade: Cofrade | null };
+    const d = (await r.json()) as { cofrade: Cofrade | null; conseguidos?: string[] };
     if (estado.usuario === usuario) {
-      estado = { usuario, cofrade: d.cofrade };
+      estado = { usuario, cofrade: d.cofrade, conseguidos: new Set(d.conseguidos ?? []) };
       avisar();
     }
   } catch {
@@ -34,7 +34,11 @@ async function pedir(usuario: string) {
   }
 }
 
-export function useCofrade(): { cofrade: Cofrade | null | undefined; guardar: (c: Cofrade) => Promise<boolean> } {
+/**
+ * `conseguidos`: lo que se consigue usando Cofradar (vara, sello, estampita, ramita), calculado por el
+ * servidor. `recargar` lo vuelve a pedir (al abrir Mi Cofradar, por si se ha conseguido algo nuevo).
+ */
+export function useCofrade(): { cofrade: Cofrade | null | undefined; conseguidos: Set<string>; guardar: (c: Cofrade) => Promise<boolean>; recargar: () => void } {
   const { usuario } = useSesion();
   const id = usuario?.id ?? null;
   const actual = useSyncExternalStore(
@@ -46,7 +50,7 @@ export function useCofrade(): { cofrade: Cofrade | null | undefined; guardar: (c
   );
   useEffect(() => {
     if (estado.usuario !== id) {
-      estado = { usuario: id, cofrade: undefined };
+      estado = { usuario: id, cofrade: undefined, conseguidos: new Set() };
       avisar();
     }
     if (id && estado.cofrade === undefined) void pedir(id);
@@ -62,7 +66,7 @@ export function useCofrade(): { cofrade: Cofrade | null | undefined; guardar: (c
         });
         if (!r.ok) return false;
         const d = (await r.json()) as { cofrade: Cofrade };
-        estado = { usuario: id, cofrade: d.cofrade };
+        estado = { ...estado, usuario: id, cofrade: d.cofrade };
         avisar();
         return true;
       } catch {
@@ -71,5 +75,9 @@ export function useCofrade(): { cofrade: Cofrade | null | undefined; guardar: (c
     },
     [id],
   );
-  return { cofrade: actual.usuario === id ? actual.cofrade : undefined, guardar };
+  const recargar = useCallback(() => {
+    if (id) void pedir(id);
+  }, [id]);
+  const mio = actual.usuario === id;
+  return { cofrade: mio ? actual.cofrade : undefined, conseguidos: mio ? actual.conseguidos : new Set(), guardar, recargar };
 }

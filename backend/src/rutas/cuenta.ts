@@ -5,7 +5,7 @@ import { historias } from "./aportaciones.js";
 import { hermandadesYEdicion } from "./cofradias.js";
 import { alBorrarCuenta, datosDe as datosTrivial } from "../trivial/partidas.js";
 import { hermanoDe } from "../hermano.js";
-import { cofradeDe, guardarCofrade, validar as validarCofrade } from "../cofrade.js";
+import { cofradeDe, conseguidosDe, guardarCofrade, validar as validarCofrade } from "../cofrade.js";
 import { datosDe as datosDia } from "../dia/dia.js";
 import { datosDe as datosAlbum } from "../album/album.js";
 import { verCargo } from "../cargo/puntos.js";
@@ -16,7 +16,7 @@ import { alBorrarCuenta as dejarCuadrillas, datosDe as datosCuadrillas } from ".
  *
  *   GET    /api/yo                   quién soy para el servidor
  *   GET    /api/yo/hermano           { numero, desde } tu número de hermano (F-54); numero null si no hay
- *   GET    /api/yo/cofrade           tu cofrade (F-60), o null si aún no lo has creado
+ *   GET    /api/yo/cofrade           tu cofrade (F-60), o null si aún no lo has creado, y lo que ha conseguido
  *   PUT    /api/yo/cofrade           guardarlo (al crear la cuenta, obligatorio; luego, retocarlo)
  *   GET    /api/yo/relaciones        { anio, seguidas: [id], vistas: [{ id, anio }] }
  *   GET    /api/yo/datos             todo lo tuyo, para descargarlo (P-23, RGPD art. 15 y 20)
@@ -83,7 +83,8 @@ routerCuenta.get(
   "/yo/cofrade",
   exigirSesion,
   ruta(async (_peticion, respuesta, usuario) => {
-    respuesta.set("Cache-Control", "no-store").json({ cofrade: await cofradeDe(usuario.id) });
+    const cofrade = await cofradeDe(usuario.id);
+    respuesta.set("Cache-Control", "no-store").json({ cofrade, conseguidos: await conseguidosDe(usuario.id, cofrade) });
   }),
 );
 

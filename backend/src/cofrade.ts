@@ -1,4 +1,7 @@
 import { consulta } from "./bd.js";
+import { verAlbum } from "./album/album.js";
+import { NIVELES } from "./cargo/cargo.js";
+import { puntosDe } from "./cargo/puntos.js";
 
 /**
  * Tu cofrade (F-60): el avatar de cada cuenta, tipo Bitmoji, en dos versiones (de calle, con su cara, y de
@@ -31,6 +34,8 @@ export type Cofrade = {
   capirote: boolean;
   uniforme: (typeof MUSICOS)[number];
   puestos: string[];
+  /** Los detalles conseguidos que ya se le han anunciado con la hoja de estreno (se anuncia una vez) */
+  anunciados: string[];
 };
 
 const ID = /^[a-z0-9-]{1,60}$/;
@@ -64,6 +69,7 @@ export function validar(v: unknown): Cofrade | null {
     capirote: o.capirote !== false,
     uniforme: uno(MUSICOS, o.uniforme, "negro"),
     puestos: [...new Set(puestos)].slice(0, 20),
+    anunciados: Array.isArray(o.anunciados) ? [...new Set(o.anunciados.filter((x): x is string => typeof x === "string" && ID.test(x)))].slice(0, 40) : [],
   };
 }
 
@@ -90,4 +96,31 @@ export async function cofradesDe(ids: string[]): Promise<Map<string, Cofrade>> {
     if (c) m.set(r.usuario_id, c);
   }
   return m;
+}
+
+/**
+ * Lo que se consigue (F-60, lámina F2 del diseño). Sale de lo que ya existe y se calcula cada vez: no se guarda.
+ *   vara-diputado  llegas al cargo «Diputado de tramo» en Cofradar (de hábito, en la mano)
+ *   sello-dar-fe   la primera vez que das fe de una cofradía (de calle, en la solapa; granate: es lo tuyo)
+ *   estampita      tienes en el álbum la estampa de la hermandad que viste a tu cofrade (de calle, en el bolsillo)
+ *   ramita-olivo   viste una cofradía del Domingo de Ramos y está en Mi colección (de calle, en la solapa)
+ * Lo que no se tiene no existe: ni en gris, ni con candado, ni «te falta».
+ */
+export const DETALLES = ["vara-diputado", "sello-dar-fe", "estampita", "ramita-olivo"] as const;
+const VARA = NIVELES.find((n) => n.nombre === "Diputado de tramo")!.desde;
+
+export async function conseguidosDe(usuario: string, c: Cofrade | null): Promise<string[]> {
+  const [puntos, album, fe] = await Promise.all([
+    puntosDe(usuario),
+    verAlbum(usuario),
+    consulta<{ hay: boolean }>("select exists (select 1 from aportacion where usuario_id = $1) as hay", [usuario]),
+  ]);
+  const estampas = album.jornadas.flatMap((j) => j.estampas.map((e) => ({ ...e, jornada: j.nombre })));
+  const suya = c?.hermandad ? estampas.find((e) => e.cofradia === c.hermandad) : undefined;
+  const lista: string[] = [];
+  if (puntos.cargo.puntos >= VARA) lista.push("vara-diputado");
+  if (fe.rows[0]?.hay) lista.push("sello-dar-fe");
+  if (suya && (suya.conoces || suya.vista.length || suya.fe.length)) lista.push("estampita");
+  if (estampas.some((e) => e.jornada === "Domingo de Ramos" && e.vista.length)) lista.push("ramita-olivo");
+  return lista;
 }

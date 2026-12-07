@@ -380,5 +380,6 @@ export function cofradePorDefecto(papel: Cofrade["papel"], forma: Cofrade["forma
     capirote: true,
     uniforme: "negro",
     puestos: [],
+    anunciados: [],
   };
 }

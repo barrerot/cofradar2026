@@ -21,7 +21,10 @@ export type Cofrade = {
   mano: Mano;
   capirote: boolean;
   uniforme: Uniforme;
+  /** Lo conseguido que se lleva puesto */
   puestos: string[];
+  /** Lo conseguido que ya se anunció con la hoja de estreno */
+  anunciados: string[];
 };
 
 export type Tinta = "negro" | "blanco" | "marfil" | "verde" | "azul" | "morado" | "burdeos" | "rojo" | "celeste" | "marron" | "oro";

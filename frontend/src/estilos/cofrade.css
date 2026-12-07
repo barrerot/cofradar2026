@@ -234,3 +234,18 @@
 .cf-cofrade-carnet .otras {
   color: var(--cf-text-secondary);
 }
+
+/* F1 · «Tu cofrade estrena…» */
+.cf-cofrade-estreno {
+  display: grid;
+  gap: var(--cf-space-2);
+  justify-items: center;
+  text-align: center;
+}
+.cf-cofrade-estreno p {
+  margin: 0;
+}
+.cf-cofrade-estreno .titulo {
+  font-family: var(--cf-font-serif);
+  font-size: var(--cf-text-xl);
+}

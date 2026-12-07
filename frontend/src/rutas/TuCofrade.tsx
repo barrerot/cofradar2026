@@ -1,6 +1,6 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Boton } from "../marco";
+import { Boton, HojaDecision } from "../marco";
 import { PantallaSecundaria } from "../marco/PantallaSecundaria";
 import { useCargo } from "../datos/cargo";
 import { useCofrade } from "../datos/cofrade";
@@ -228,7 +228,7 @@ type Pestana = "cara" | "pelo" | "papel" | "hermandades" | "detalles";
 export function EditarCofrade() {
   const navegar = useNavigate();
   const { usuario } = useSesion();
-  const { cofrade, guardar } = useCofrade();
+  const { cofrade, guardar, conseguidos } = useCofrade();
   const { cargo } = useCargo();
   const [borrador, setBorrador] = useState<Cofrade | null>(null);
   const [pestana, setPestana] = useState<Pestana>("cara");
@@ -240,8 +240,8 @@ export function EditarCofrade() {
   const c = borrador ?? cofrade;
   const cambiar = (p: Partial<Cofrade>) => c && setBorrador({ ...c, ...p });
   const cara = (p: Partial<Cofrade["cara"]>) => c && setBorrador({ ...c, cara: { ...c.cara, ...p } });
-  // La vara llega con el cargo «Diputado de tramo» en Cofradar (F2, F-58)
-  const conVara = (cargo?.puntos ?? 0) >= 1000;
+  // La vara llega con el cargo «Diputado de tramo» en Cofradar (F2, F-58): la calcula el servidor
+  const conVara = conseguidos.has("vara-diputado");
   const manos = useMemo(
     (): (readonly [Mano, string])[] => [["cirio", "Cirio"], ["cruz", "Cruz"], ["insignia", "Insignia"], ...(conVara ? [["vara", "Vara · por tu cargo"] as const] : [])],
     [conVara],
@@ -401,10 +401,7 @@ export function EditarCofrade() {
         ) : (
           <p className="cf-cofrade-nota">Los detalles de la mano son del nazareno. Tu hermandad viste la túnica, la dalmática o la sotana; en los demás papeles se lleva su medalla.</p>
         )}
-        <section className="cf-cofrade-opciones">
-          <h3>Lo que has estrenado</h3>
-          <p className="cf-cofrade-nota">Aparece aquí cuando lo consigues usando Cofradar. Te lo pones o te lo quitas cuando quieras.</p>
-        </section>
+<Estrenados c={c} conseguidos={conseguidos} alCambiar={(puestos) => cambiar({ puestos })} />
       </>
     );
   }
@@ -422,7 +419,7 @@ export function EditarCofrade() {
     >
       <div className="cf-cofrade-editor">
         <div className="cf-cofrade-vista">
-          <TuCofrade cofrade={c} version={version} etiqueta={`Vista previa: tu cofrade ${version === "calle" ? "de calle" : "de hábito"}`} />
+          <TuCofrade cofrade={c} version={version} conseguidos={conseguidos} etiqueta={`Vista previa: tu cofrade ${version === "calle" ? "de calle" : "de hábito"}`} />
         </div>
         <div className="cf-cofrade-chips cf-cofrade-version" role="group" aria-label="Versión">
           <button type="button" aria-pressed={version === "habito"} onClick={() => setVersion("habito")}>
@@ -484,7 +481,7 @@ function descripcionHabito(h: NonNullable<ReturnType<typeof habitoDe>>): string 
 
 /** En el carnet de Mi Cofradar (E1): tu cofrade de hábito y de calle, con su papel y sus hermandades */
 export function CofradeEnCarnet() {
-  const { cofrade } = useCofrade();
+  const { cofrade, conseguidos } = useCofrade();
   const lista = useDato<CofradiaApi[]>("/cofradias", { cadaMs: 600_000 }).datos;
   const nombreDe = (id: string) => lista?.find((x) => x.id === id)?.nombre;
   const navegar = useNavigate();
@@ -494,8 +491,8 @@ export function CofradeEnCarnet() {
   const otras = cofrade.otras.map((o) => nombreDe(o)).filter(Boolean);
   return (
     <button type="button" className="cf-cofrade-carnet" onClick={() => navegar("/mi-cofradar/cofrade")} aria-label="Tu cofrade: personalizarlo">
-      <TuCofrade cofrade={cofrade} version="habito" tamano={72} etiqueta="Tu cofrade de hábito" />
-      <TuCofrade cofrade={cofrade} version="calle" tamano={40} etiqueta="Tu cofrade de calle" />
+      <TuCofrade cofrade={cofrade} version="habito" tamano={72} conseguidos={conseguidos} etiqueta="Tu cofrade de hábito" />
+      <TuCofrade cofrade={cofrade} version="calle" tamano={40} conseguidos={conseguidos} etiqueta="Tu cofrade de calle" />
       <span className="tx">
         <span className="papel">
           {papel}
@@ -504,5 +501,115 @@ export function CofradeEnCarnet() {
         {otras.length ? <span className="otras">{otras.join(", ")}</span> : null}
       </span>
     </button>
+  );
+}
+
+// ── Lo que se consigue (F1 y F2 del diseño) ──────────────────────────────────────────────────────────
+
+type Detalle = { titulo: string; texto: (forma: Cofrade["forma"]) => string; boton: string; deCalle: boolean };
+
+/** Solo existe lo que ya es tuyo: ni en gris, ni con candado, ni «te falta». */
+const DETALLES: Record<string, Detalle> = {
+  "vara-diputado": {
+    titulo: "La vara de diputado de tramo",
+    texto: (f) => `Es tuya desde que llegaste a ${cargoEn("Diputado de tramo", f)} en Cofradar. Tu cofrade de hábito la lleva en la mano en lugar del cirio.`,
+    boton: "Ponérsela",
+    deCalle: false,
+  },
+  "sello-dar-fe": {
+    titulo: "El sello de dar fe",
+    texto: () => "Es tuyo desde la primera vez que diste fe de una cofradía. Va en la solapa, de calle.",
+    boton: "Ponérselo",
+    deCalle: true,
+  },
+  estampita: {
+    titulo: "La estampita de tu hermandad",
+    texto: () => "Es tuya porque tienes en el álbum la estampa de la hermandad que viste a tu cofrade. Asoma del bolsillo, de calle.",
+    boton: "Ponérsela",
+    deCalle: true,
+  },
+  "ramita-olivo": {
+    titulo: "La ramita de olivo",
+    texto: () => "Es tuya porque viste una cofradía el Domingo de Ramos y la tienes en Mi colección. Va en la solapa, de calle.",
+    boton: "Ponérsela",
+    deCalle: true,
+  },
+};
+
+const puesto = (c: Cofrade, d: string) => (d === "vara-diputado" ? c.mano === "vara" : c.puestos.includes(d));
+const poner = (c: Cofrade, d: string, si: boolean): Cofrade =>
+  d === "vara-diputado"
+    ? { ...c, mano: si ? "vara" : c.mano === "vara" ? "cirio" : c.mano }
+    : { ...c, puestos: si ? [...new Set([...c.puestos, d])] : c.puestos.filter((x) => x !== d) };
+
+/** En Detalles: lo estrenado de calle, para ponérselo o quitárselo (la vara va en «En la mano») */
+function Estrenados({ c, conseguidos, alCambiar }: { c: Cofrade; conseguidos: Set<string>; alCambiar: (puestos: string[]) => void }) {
+  const lista = Object.keys(DETALLES).filter((d) => DETALLES[d]!.deCalle && conseguidos.has(d));
+  return (
+    <section className="cf-cofrade-opciones">
+      <h3>Lo que has estrenado</h3>
+      {lista.length ? (
+        <ul className="cf-cofrade-otras">
+          {lista.map((d) => (
+            <li key={d}>
+              <span>{DETALLES[d]!.titulo}</span>
+              <Boton variante={puesto(c, d) ? "secundario" : "primario"} tamano="44" onClick={() => alCambiar(poner(c, d, !puesto(c, d)).puestos)}>
+                {puesto(c, d) ? "Quitar" : "Ponérselo"}
+              </Boton>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="cf-cofrade-nota">Aparece aquí cuando lo consigues usando Cofradar. Te lo pones o te lo quitas cuando quieras.</p>
+    </section>
+  );
+}
+
+/**
+ * F1 · «Tu cofrade estrena…»: la próxima vez que abres Mi Cofradar, una vez por detalle. Nunca al dar fe
+ * (dar fe no se celebra). Con «Ahora no», queda en Tu cofrade › Detalles.
+ */
+export function EstrenoCofrade() {
+  const { cofrade, conseguidos, guardar, recargar } = useCofrade();
+  const [ocupado, setOcupado] = useState(false);
+  const [cerrado, setCerrado] = useState<string | null>(null);
+  useEffect(() => recargar(), [recargar]);
+  if (!cofrade) return null;
+  const nuevo = Object.keys(DETALLES).find((d) => conseguidos.has(d) && !cofrade.anunciados.includes(d) && d !== cerrado);
+  if (!nuevo) return null;
+  const det = DETALLES[nuevo]!;
+  const responder = async (ponerlo: boolean) => {
+    setOcupado(true);
+    const base = ponerlo ? poner(cofrade, nuevo, true) : cofrade;
+    await guardar({ ...base, anunciados: [...cofrade.anunciados, nuevo] });
+    setCerrado(nuevo);
+    setOcupado(false);
+  };
+  const conEl = poner(cofrade, nuevo, true);
+  return (
+    <HojaDecision
+      abierta
+      titulo="Tu cofrade estrena"
+      alCerrar={() => void responder(false)}
+      acciones={
+        <>
+          <Boton variante="primario" tamano="52" cargando={ocupado} onClick={() => void responder(true)}>
+            {det.boton}
+          </Boton>
+          <Boton variante="secundario" tamano="52" disabled={ocupado} onClick={() => void responder(false)}>
+            Ahora no
+          </Boton>
+        </>
+      }
+      nota="Si no, queda en Tu cofrade › Detalles, para cuando quieras."
+    >
+      <div className="cf-cofrade-estreno">
+        <div className="cf-cofrade-vista">
+          <TuCofrade cofrade={conEl} version={det.deCalle ? "calle" : "habito"} conseguidos={conseguidos} etiqueta={`Tu cofrade con ${det.titulo.toLowerCase()}`} />
+        </div>
+        <p className="titulo">{det.titulo}</p>
+        <p>{det.texto(cofrade.forma)}</p>
+      </div>
+    </HojaDecision>
   );
 }
