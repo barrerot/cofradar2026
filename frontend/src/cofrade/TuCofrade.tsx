@@ -19,6 +19,8 @@ export function TuCofrade({
   conseguidos?: Set<string>;
   etiqueta?: string;
 }) {
+  // Sin `conseguidos` (el de otro: rival, cuadrilla), lo puesto vale: el servidor solo guarda lo conseguido
+  conseguidos ??= new Set(cofrade.puestos);
   const clave = JSON.stringify(cofrade) + version + (tamano ?? "") + [...(conseguidos ?? [])].join();
   // El SVG es nuestro (sin datos de nadie más que los valores validados): se pinta tal cual
   const html = useMemo(() => svgCofrade(cofrade, version, { redondo: !!tamano, conseguidos, etiqueta }), [clave]); // eslint-disable-line react-hooks/exhaustive-deps

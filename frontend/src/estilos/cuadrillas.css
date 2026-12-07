@@ -206,3 +206,17 @@ button.cf-cuad-miembro:hover {
 .cf-cuad-aviso {
   font-weight: var(--cf-weight-emphasis, 600);
 }
+
+/* F-60: el cofrade de cada miembro (en la fila, redondo; en su hoja, entero) */
+.cf-cuad-cofrade,
+.cf-online-marcador-cofrade {
+  display: inline-flex;
+  flex: none;
+}
+
+.cf-cuad-cofrade-entero {
+  justify-self: center;
+  width: 100px;
+  height: 160px;
+  margin: 0 auto var(--cf-space-3);
+}

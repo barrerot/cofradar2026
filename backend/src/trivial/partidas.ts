@@ -1,3 +1,4 @@
+import { cofradesDe, type Cofrade } from "../cofrade.js";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { consulta, enTransaccion, type Cliente } from "../bd.js";
 import { conocerTras } from "../album/album.js";
@@ -227,9 +228,10 @@ function vista(
   f: FilaPartida,
   yo: Puesto,
   alias: Map<string, string>,
-  extra: { enunciado?: { enunciado: string; hermandad: string }; numeros?: Map<string, number>; pareja?: Pareja | null; casa?: LineaCasa | null } = {},
+  extra: { enunciado?: { enunciado: string; hermandad: string }; numeros?: Map<string, number>; pareja?: Pareja | null; casa?: LineaCasa | null; cofrades?: Map<string, Cofrade> } = {},
 ) {
-  const { enunciado, numeros, pareja, casa } = extra;
+  const { enunciado, numeros, pareja, casa, cofrades } = extra;
+  const cofrade = (u: string | null) => (u ? (cofrades?.get(u) ?? null) : null);
   const nombre = (u: string | null) => (u ? (alias.get(u) ?? ELIMINADO) : ELIMINADO);
   const numero = (u: string | null) => (u ? (numeros?.get(u) ?? null) : null);
   const mia = f.estado === "activa" && f.turno === yo;
@@ -239,6 +241,8 @@ function vista(
     jugadores: [nombre(f.jugador_0), nombre(f.jugador_1)] as [string, string],
     // F-54: el número de hermano de cada uno (null si no tiene o si eliminó su cuenta)
     numeros: [numero(f.jugador_0), numero(f.jugador_1)] as [number | null, number | null],
+    // F-60: el cofrade de cada uno (null si no lo tiene o eliminó su cuenta): tú contra el cofrade de tu rival
+    cofrades: [cofrade(f.jugador_0), cofrade(f.jugador_1)] as [Cofrade | null, Cofrade | null],
     eliminados: [!f.jugador_0, !f.jugador_1] as [boolean, boolean],
     estado: f.estado,
     motivo: f.motivo,
@@ -299,7 +303,7 @@ async function revanchaPendiente(bd: Cliente | null, yo: string, rival: string):
 
 async function vistaDe(bd: Cliente, f: FilaPartida, yo: Puesto) {
   const ids = [f.jugador_0, f.jugador_1].filter((x): x is string => !!x);
-  const [alias, numeros] = await Promise.all([aliasDeVarios(ids, bd), numerosDe(ids, bd)]);
+  const [alias, numeros, cofrades] = await Promise.all([aliasDeVarios(ids, bd), numerosDe(ids, bd), cofradesDe(ids)]);
   const yoId = yo === 0 ? f.jugador_0! : f.jugador_1!;
   const rival = rivalDe(f, yo);
   let pareja: Pareja | null = null;
@@ -318,7 +322,7 @@ async function vistaDe(bd: Cliente, f: FilaPartida, yo: Puesto) {
   if (f.estado === "finalizada" && f.motivo === "estrellas" && f.ganador === yo && f.terminada) {
     casa = lineaCasa(await puntosDe(yoId, bd), clavePartida(f.id), diaDeMadrid(new Date(f.terminada)));
   }
-  return vista(f, yo, alias, { enunciado, numeros, pareja, casa });
+  return vista(f, yo, alias, { enunciado, numeros, pareja, casa, cofrades });
 }
 
 export async function verPartida(usuario: string, id: string) {

@@ -1,3 +1,4 @@
+import type { Cofrade } from "../cofrade/tipos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cabecerasSesion } from "./sesion";
 import type { NuevaEnAlbum } from "./album";
@@ -54,6 +55,8 @@ export type Partida = {
   jugadores: [string, string];
   /** F-54: el número de hermano de cada uno. */
   numeros: [number | null, number | null];
+  /** F-60: el cofrade de cada uno (null si no lo tiene o eliminó la cuenta). */
+  cofrades?: [Cofrade | null, Cofrade | null];
   eliminados: [boolean, boolean];
   estado: "activa" | "finalizada";
   motivo: Motivo | null;

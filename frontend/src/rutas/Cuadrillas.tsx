@@ -1,3 +1,4 @@
+import { TuCofrade } from "../cofrade/TuCofrade";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { AvisoEntrada, Esqueleto } from "../componentes";
@@ -591,6 +592,11 @@ export function LaCuadrilla({ estado }: { estado: EstadoJornada }) {
 function FilaMiembro({ m, cuaresma, alTocar }: { m: Miembro; cuaresma: boolean; alTocar?: () => void }) {
   const contenido = (
     <>
+      {m.cofrade ? (
+        <span className="cf-cuad-cofrade" aria-hidden="true">
+          <TuCofrade cofrade={m.cofrade} tamano={40} />
+        </span>
+      ) : null}
       <span className="cf-online-fila-texto">
         <span className="cf-cuad-alias">
           {m.alias}
@@ -737,6 +743,11 @@ function HojaMiembro({
         </>
       }
     >
+      {m?.cofrade ? (
+        <div className="cf-cuad-cofrade-entero">
+          <TuCofrade cofrade={m.cofrade} etiqueta={`El cofrade de ${m.alias}`} />
+        </div>
+      ) : null}
       {m?.numero ? <p className="cf-online-nota">hermano nº {miles(m.numero)}</p> : null}
       {m?.historial && m.marcador ? (
         <Link to={`/mi-cofradar/trivial/online/${m.historial}/historial`} className="cf-online-enlace">

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { consulta, enTransaccion, type Cliente } from "../bd.js";
 import { numerosDe } from "../hermano.js";
 import { ciriosDe } from "../dia/dia.js";
+import { cofradesDe } from "../cofrade.js";
 import {
   aliasDe,
   aliasDeVarios,
@@ -128,7 +129,7 @@ export async function verCuadrilla(usuario: string, id: string, ahora: Date, deP
     for (const { id: p } of vencidas.rows) await enTransaccion((bd) => bloquear(bd, p));
   }
 
-  const [alias, numeros, cirios, conmigo, terminadas, retos] = await Promise.all([
+  const [alias, numeros, cirios, conmigo, terminadas, retos, cofrades] = await Promise.all([
     aliasDeVarios(ids),
     numerosDe(ids),
     ciriosDe(ids, ahora, dePrueba),
@@ -159,6 +160,7 @@ export async function verCuadrilla(usuario: string, id: string, ahora: Date, deP
        where estado = 'pendiente' and vence > now() and ((de_id = $1 and para_id = any($2)) or (para_id = $1 and de_id = any($2)))`,
       [usuario, otros],
     ),
+    cofradesDe(ids),
   ]);
   const deCada = new Map(conmigo.rows.map((r) => [r.rival, r]));
   const retoCon = new Map(retos.rows.map((r) => [r.de_id === usuario ? r.para_id : r.de_id, r]));
@@ -175,6 +177,8 @@ export async function verCuadrilla(usuario: string, id: string, ahora: Date, deP
         numero: numeros.get(m.usuario_id) ?? null,
         capataz: m.usuario_id === c.capataz_id,
         tu,
+        // F-60: cada uno con su cofrade (su túnica); null si aún no lo ha creado
+        cofrade: cofrades.get(m.usuario_id) ?? null,
         // De los demás no se dice si han contestado ya hoy: solo los días (nadie se siente vigilado)
         cirio: cirio ? { estado: !tu && cirio.estado === "pendiente" ? "encendido" : cirio.estado, dias: cirio.dias } : null,
         marcador: tu ? null : { tuyas: x?.tuyas ?? 0, suyas: x?.suyas ?? 0 },

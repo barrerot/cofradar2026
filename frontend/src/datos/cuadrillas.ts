@@ -1,3 +1,4 @@
+import type { Cofrade } from "../cofrade/tipos";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cabecerasSesion } from "./sesion";
 import { desfaseReloj } from "./reloj";
@@ -15,6 +16,8 @@ export type Miembro = {
   numero: number | null;
   capataz: boolean;
   tu: boolean;
+  /** F-60: su cofrade, o null si aún no lo ha creado. */
+  cofrade: Cofrade | null;
   /** Solo en Cuaresma. De los demás, solo encendido o apagado y los días. */
   cirio: { estado: "encendido" | "pendiente" | "apagado" | "sin_empezar"; dias: number } | null;
   marcador: { tuyas: number; suyas: number } | null;

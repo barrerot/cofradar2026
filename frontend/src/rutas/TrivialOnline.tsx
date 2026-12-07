@@ -1,3 +1,4 @@
+import { TuCofrade } from "../cofrade/TuCofrade";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { AvisoEntrada, Esqueleto } from "../componentes";
@@ -1096,9 +1097,15 @@ function Marcador({ partida }: { partida: Partida }) {
       {filas.map(({ p, quien }) => (
         <li key={p}>
           <div className="cf-online-marcador-cabeza">
-            <span className="cf-online-ficha" data-tuya={p === yo ? "" : undefined} aria-hidden="true">
-              {iniciales(partida.jugadores[p], partida.jugadores[p === 0 ? 1 : 0])}
-            </span>
+            {partida.cofrades?.[p] ? (
+              <span className="cf-online-marcador-cofrade" aria-hidden="true">
+                <TuCofrade cofrade={partida.cofrades[p]!} tamano={40} />
+              </span>
+            ) : (
+              <span className="cf-online-ficha" data-tuya={p === yo ? "" : undefined} aria-hidden="true">
+                {iniciales(partida.jugadores[p], partida.jugadores[p === 0 ? 1 : 0])}
+              </span>
+            )}
             <span className="cf-online-marcador-alias">
               {partida.jugadores[p]}
               {partida.numeros?.[p] ? <span className="cf-online-marcador-numero">nº {miles(partida.numeros[p]!)}</span> : null}

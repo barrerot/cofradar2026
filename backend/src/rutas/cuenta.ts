@@ -103,6 +103,10 @@ routerCuenta.put(
       return;
     }
     c.otras = c.otras.filter((h) => porSlug.has(h));
+    // Solo se lleva lo conseguido: así los demás (rival, cuadrilla) lo ven tal cual, sin recalcularlo
+    const conseguidos = new Set(await conseguidosDe(usuario.id, c));
+    c.puestos = c.puestos.filter((d) => conseguidos.has(d));
+    if (c.mano === "vara" && !conseguidos.has("vara-diputado")) c.mano = "cirio";
     await guardarCofrade(usuario.id, c);
     respuesta.json({ cofrade: c });
   }),
