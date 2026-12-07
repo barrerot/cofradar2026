@@ -1,0 +1,53 @@
+En el lienzo «Cofradar · Tu cofrade», añade la página G. UN DETALLE POR CADA CARGO. Es lo que dejamos pendiente en F2 («Una insignia por cada cargo: la vara es la primera; las demás, cuando cerremos la escala»). La escala ya está cerrada, y Tu cofrade ya está construido y publicado con tus piezas.
+
+LA ESCALA (el cargo «en Cofradar», de menos a más; entre paréntesis, los puntos desde los que se tiene)
+1. Monaguillo (0). Los más pequeños de la hermandad acompañan al cortejo.
+2. Nazareno de cirio (50). Alumbran el camino de la cofradía.
+3. Nazareno de insignia (120). Llevan las banderas, los estandartes y el resto de insignias.
+4. Acólito (250). Acompañan a los pasos con los ciriales y los incensarios.
+5. Costalero (450). Llevan el paso sobre la nuca, debajo de las trabajaderas.
+6. Contraguía (700). Ayudan al capataz a gobernar el paso, sobre todo en las vueltas y en las calles estrechas.
+7. Diputado de tramo (1000). Cuida de un tramo de nazarenos. YA HECHO: la vara, en la mano, en lugar del cirio.
+8. Fiscal de cruz (1500). Va con la cruz de guía y cuida de que la cofradía cumpla su horario.
+9. Fiscal de paso (2200). Va delante de su paso y lo coordina con el resto de la cofradía.
+10. Diputado mayor de gobierno (3000). Dirige la cofradía en la calle, de la cruz de guía al último paso.
+11. Capataz (4000). Manda el paso: llama, levanta y guía a su cuadrilla.
+12. Hermano Mayor (5500). Preside la hermandad todo el año.
+Cada cargo se nombra en masculino o en femenino, según elige cada persona (Nazarena de cirio, Diputada de tramo, Hermana Mayor). Capataz, contraguía y fiscal no cambian.
+
+LO QUE TE PIDO
+1. Un detalle propio para cada cargo, que se reconozca en la cofradía real. Mi propuesta, para que la corrijas con lo que de verdad se lleva en Sevilla:
+   - Monaguillo: la canastilla de caramelos. La tiene todo el mundo desde el principio: ¿tiene sentido como detalle o lo dejamos fuera?
+   - Nazareno de cirio: el cirio con sus goterones de cera, de muchas estaciones.
+   - Nazareno de insignia: ¿una bocina, un banderín, un libro de reglas…? La insignia genérica ya se puede elegir sin cargo.
+   - Acólito: un cirial o un incensario.
+   - Costalero: el costal al hombro, o la «morcilla».
+   - Contraguía: propón tú.
+   - Fiscal de cruz: un reloj de bolsillo, porque cuida el horario.
+   - Fiscal de paso: su vara de fiscal.
+   - Diputado mayor de gobierno: su vara de mando, distinta de la del diputado de tramo.
+   - Capataz: el llamador, el martillo con el que llama.
+   - Hermano Mayor: su vara de plata, o la medalla dorada.
+2. Cómo se lleva cada uno, con cada versión:
+   - Nazareno de hábito: en la mano, como la vara. El cirio, la cruz y la insignia ya están; el objeto nuevo va en el mismo sitio.
+   - De calle: ¿en la solapa, como un pin pequeño, o no se lleva de calle?
+   - Los demás papeles (costalero, capataz, acólito, músico, mantilla y De chaqueta, monaguillo, de bulla, de junta, aguador): ¿dónde va, o solo se lleva en algunos?
+3. Si se acumulan, ¿cómo se elige? Hoy, en Detalles › «Lo que has estrenado», se pone o se quita cada uno. Como en la mano solo cabe uno, «En la mano» sería una lista con los objetos de los cargos que ya tienes.
+4. La hoja «Tu cofrade estrena» de un cargo nuevo, en claro y en oscuro, con el texto en masculino y en femenino. Ejemplo: Cirio_de_San_Lorenzo llega a Fiscal de cruz.
+
+LO QUE NO SE NEGOCIA (lo de siempre)
+- Respeto: el detalle lo lleva la PERSONA. Nunca imágenes sagradas, ni pasos, ni escudos de hermandades.
+- Sin rankings ni comparaciones, y nunca «te falta». Lo que no se tiene no se enseña, ni en gris ni con candado. Nada de una lista de los cargos que faltan.
+- Se avisa una vez, al abrir Mi Cofradar. Nunca al dar fe.
+- El granate solo para «lo tuyo», contraste de 4,5:1 y zonas táctiles de 44 px.
+
+PARA QUE LO PUEDA CONSTRUIR (cómo está hecho hoy)
+- Cada cofrade es un SVG de 200 × 320. Tinta #1D1A16 con trazo de 2,2 (en oscuro, #6A5F55). Papel #FDF9F1, cera #C9B896, llama #E8B44D. Las tintas de túnica son las aprobadas.
+- La mano de delante del nazareno está en (146, 232) y mide 7 de radio. El objeto va vertical por x = 150: la vara, de y = 104 a 306; la insignia, de y = 80 a 306. El objeto nuevo tiene que caber en esa franja, sin tapar el antifaz.
+- Dame cada detalle como un trozo de SVG (paths) en esas coordenadas, con el color de tinta fijo. Si un detalle cambia con la hermandad, dime qué color de la túnica usa.
+- Cada objeto, solo y a 40 px, para ver que se reconoce en el carnet y en el marcador del trivial.
+
+AL TERMINAR, dime:
+- qué detalle propones para cada cargo y por qué se reconoce en la cofradía real;
+- qué cambiarías de mi propuesta;
+- qué choca con lo aprobado, si algo.
