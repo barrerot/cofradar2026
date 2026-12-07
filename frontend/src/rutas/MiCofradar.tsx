@@ -1,3 +1,5 @@
+import { useCofrade } from "../datos/cofrade";
+import { hermanoEn } from "../cofrade/nombres";
 import { LineaCirio } from "./PreguntaDelDia";
 import { useCuadrillas, type ResumenCuadrilla } from "../datos/cuadrillas";
 import type { ReactNode } from "react";
@@ -16,6 +18,7 @@ import { DarFe } from "./DarFe";
 import { FilaTuSemanaSanta } from "./TuSemanaSanta";
 import { SelectorJornada } from "./SelectorJornada";
 import { TarjetaCargo } from "./Cargo";
+import { CofradeEnCarnet } from "./TuCofrade";
 import { Estampa } from "./Estampa";
 
 /**
@@ -87,6 +90,7 @@ export function MiCofradar({ estado }: { estado: EstadoJornada }) {
           return con ? (
             <section className="cf-mi-carnet" aria-label="Tu carnet">
               <span className="cf-orla" aria-hidden="true" />
+              <CofradeEnCarnet />
               {progreso}
               {album ? <TusEstampas album={album} /> : null}
             </section>
@@ -187,9 +191,10 @@ function TusEstampas({ album }: { album: Album }) {
 
 /** F-54 (11-trivial-online/21a): «Hermano nº 214 de Cofradar · desde noviembre de 2026». */
 function NumeroHermano({ h }: { h: Hermano }) {
+  const forma = useCofrade().cofrade?.forma;
   return (
     <p className="cf-mi-hermano">
-      Hermano nº <span className="cf-num">{miles(h.numero)}</span> de Cofradar · desde {mesDe(h.desde)}
+      {hermanoEn(forma)} nº <span className="cf-num">{miles(h.numero)}</span> de Cofradar · desde {mesDe(h.desde)}
     </p>
   );
 }

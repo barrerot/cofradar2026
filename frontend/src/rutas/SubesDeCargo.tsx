@@ -1,3 +1,5 @@
+import { useCofrade } from "../datos/cofrade";
+import { cargoEn } from "../cofrade/nombres";
 import { useEffect, useState } from "react";
 import { Boton, HojaDecision } from "../marco";
 import { apuntarCargoVisto, cargoVisto, pedirCargo, type Cargo, type LineaCasa as Linea } from "../datos/cargo";
@@ -10,6 +12,7 @@ import { useSesion } from "../datos/sesion";
  */
 export function SubesDeCargo({ aviso }: { aviso: unknown }) {
   const { usuario } = useSesion();
+  const forma = useCofrade().cofrade?.forma;
   const [nuevo, setNuevo] = useState<Cargo | null>(null);
   const id = usuario?.id;
   useEffect(() => {
@@ -32,7 +35,7 @@ export function SubesDeCargo({ aviso }: { aviso: unknown }) {
   return (
     <HojaDecision
       abierta={!!nuevo}
-      titulo={nuevo ? `Ahora eres ${nuevo.nombre} en Cofradar` : ""}
+      titulo={nuevo ? `Ahora eres ${cargoEn(nuevo.nombre, forma)} en Cofradar` : ""}
       alCerrar={seguir}
       acciones={
         <Boton variante="primario" tamano="52" onClick={seguir}>

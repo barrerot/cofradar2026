@@ -29,6 +29,7 @@ import { SemanaSantaDe, TuSemanaSanta } from "./rutas/TuSemanaSanta";
 import { Coleccion } from "./rutas/Coleccion";
 import { AvisoLegal, Privacidad } from "./rutas/Privacidad";
 import { Panel } from "./rutas/admin/Panel";
+import { CrearCofrade, EditarCofrade, ExigirCofrade } from "./rutas/TuCofrade";
 
 /**
  * Las cinco areas, en el orden en que viven en la barra.
@@ -45,6 +46,7 @@ export function App() {
   const estado = leerEstadoJornada(queryEfectiva(search), intensidad);
 
   return (
+    <ExigirCofrade>
     <Routes>
       {/* En cada visita nueva por la portada, el arranque (P-01) da paso a la
           Introducción (P-02), salvo «No volver a mostrar» (datos/introduccion.ts).
@@ -87,6 +89,8 @@ export function App() {
       <Route path="/mi-cofradar/cuadrillas/:id" element={<LaCuadrilla estado={estado} />} />
       <Route path="/mi-cofradar/cuadrillas/:id/invitar" element={<InvitarCuadrilla estado={estado} />} />
       <Route path="/c/:token" element={<RedirigirCuadrilla />} />
+      <Route path="/mi-cofradar/cofrade/nuevo" element={<CrearCofrade />} />
+      <Route path="/mi-cofradar/cofrade" element={<EditarCofrade />} />
       <Route path="/mi-cofradar/cuenta" element={<Cuenta />} />
       <Route path="/mi-cofradar/cuenta/eliminar" element={<EliminarCuenta />} />
       <Route path="/mi-cofradar/ajustes" element={<Ajustes estado={estado} />} />
@@ -99,6 +103,7 @@ export function App() {
       {/* Andamio de revisión: los ocho estados (issue 1.4). */}
       <Route path="/estados" element={<Estados />} />
     </Routes>
+    </ExigirCofrade>
   );
 }
 

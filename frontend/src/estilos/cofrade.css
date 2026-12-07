@@ -1,0 +1,236 @@
+/* Tu cofrade (F-60). Lienzo «Cofradar · Tu cofrade» de Claude Design.
+   El cofrade vive siempre en papel, también con la app en oscuro (como las estampas). */
+
+.cf-cofrade {
+  display: block;
+  width: 100%;
+}
+.cf-cofrade > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cf-cofrade--redondo {
+  flex: none;
+}
+
+/* La lámina del cofrade entero: papel con su canto de cera */
+.cf-cofrade-vista {
+  justify-self: center;
+  width: 160px;
+  height: 256px;
+  padding: var(--cf-space-2);
+  border: var(--cf-border-width) solid var(--cf-cera);
+  border-radius: var(--cf-radius-md);
+  background: var(--cf-cera-50);
+}
+
+.cf-cofrade-alta,
+.cf-cofrade-editor,
+.cf-cofrade-listo {
+  display: grid;
+  gap: var(--cf-space-4);
+  padding-block: var(--cf-space-3) var(--cf-space-8);
+}
+
+.cf-cofrade-paso,
+.cf-cofrade-nota {
+  margin: 0;
+  color: var(--cf-text-secondary);
+  font-size: var(--cf-text-base);
+  line-height: var(--cf-leading-base);
+}
+.cf-cofrade-intro {
+  margin: 0;
+  font-size: var(--cf-text-lg);
+  line-height: var(--cf-leading-lg);
+}
+.cf-cofrade-error {
+  margin: 0;
+  color: var(--cf-brand);
+}
+
+.cf-cofrade-opciones {
+  display: grid;
+  gap: var(--cf-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cf-cofrade-opciones legend,
+.cf-cofrade-opciones h3 {
+  margin: 0 0 var(--cf-space-2);
+  padding: 0;
+  font-size: var(--cf-text-base);
+  font-weight: var(--cf-weight-emphasis);
+}
+
+/* Chips: zona táctil de 44 px. Lo elegido, en tinta (no en granate: no es «lo tuyo» conseguido) */
+.cf-cofrade-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2);
+}
+.cf-cofrade-chips button,
+.cf-cofrade-rejilla button,
+.cf-cofrade-pestanas button,
+.cf-cofrade-hermandades button {
+  min-height: var(--cf-touch-min);
+  padding: 0 var(--cf-space-3);
+  border: var(--cf-border-width) solid var(--cf-border);
+  border-radius: var(--cf-radius-md);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  font: inherit;
+  cursor: pointer;
+}
+.cf-cofrade-chips button[aria-pressed="true"],
+.cf-cofrade-rejilla button[aria-pressed="true"],
+.cf-cofrade-hermandades button[aria-pressed="true"] {
+  border-color: var(--cf-text);
+  box-shadow: inset 0 0 0 1px var(--cf-text);
+  font-weight: var(--cf-weight-emphasis);
+}
+
+.cf-cofrade-rejilla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2);
+}
+.cf-cofrade-rejilla button {
+  width: var(--cf-touch-min);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.cf-cofrade-color {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--cf-text);
+}
+
+.cf-cofrade-version {
+  justify-content: center;
+}
+
+.cf-cofrade-pestanas {
+  display: flex;
+  gap: var(--cf-space-1);
+  overflow-x: auto;
+  border-bottom: var(--cf-border-width) solid var(--cf-border);
+}
+.cf-cofrade-pestanas button {
+  flex: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 3px solid transparent;
+}
+.cf-cofrade-pestanas button[aria-current="page"] {
+  border-bottom-color: var(--cf-text);
+  font-weight: var(--cf-weight-emphasis);
+}
+
+.cf-cofrade-hermandades {
+  display: grid;
+  gap: var(--cf-space-2);
+}
+.cf-cofrade-hermandades input {
+  min-height: var(--cf-touch-min);
+  padding: 0 var(--cf-space-3);
+  border: var(--cf-border-width) solid var(--cf-border);
+  border-radius: var(--cf-radius-md);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  font: inherit;
+}
+.cf-cofrade-hermandades ul {
+  display: grid;
+  gap: var(--cf-space-1);
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cf-cofrade-hermandades li button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cf-space-3);
+  text-align: left;
+}
+.cf-cofrade-hermandades .jornada {
+  color: var(--cf-text-secondary);
+  font-size: var(--cf-text-sm, 0.875rem);
+}
+.cf-cofrade-bulla {
+  text-align: left;
+}
+
+.cf-cofrade-otras {
+  display: grid;
+  gap: var(--cf-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cf-cofrade-otras li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cf-cofrade-listo .cf-cofrade-par {
+  display: flex;
+  justify-content: center;
+  gap: var(--cf-space-3);
+}
+.cf-cofrade-listo .cf-cofrade-par > .cf-cofrade {
+  width: 140px;
+  height: 224px;
+  padding: var(--cf-space-2);
+  border: var(--cf-border-width) solid var(--cf-cera);
+  border-radius: var(--cf-radius-md);
+  background: var(--cf-cera-50);
+}
+.cf-cofrade-listo p {
+  margin: 0;
+  font-size: var(--cf-text-lg);
+  line-height: var(--cf-leading-lg);
+}
+.cf-cofrade-botones {
+  display: grid;
+  gap: var(--cf-space-2);
+}
+
+/* En el carnet de Mi Cofradar */
+.cf-cofrade-carnet {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--cf-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--cf-touch-min);
+}
+.cf-cofrade-carnet .tx {
+  display: grid;
+  gap: 2px;
+  align-self: center;
+  margin-left: var(--cf-space-2);
+}
+.cf-cofrade-carnet .papel {
+  font-family: var(--cf-font-serif);
+  font-size: var(--cf-text-lg);
+  line-height: var(--cf-leading-lg);
+}
+.cf-cofrade-carnet .otras {
+  color: var(--cf-text-secondary);
+}

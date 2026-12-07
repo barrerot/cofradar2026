@@ -42,6 +42,7 @@ import "./estilos/ano.css";
 import "./estilos/mapa.css";
 import "./estilos/admin.css";
 import "./estilos/miniatura.css";
+import "./estilos/cofrade.css";
 
 iniciarTema();
 registrarServiceWorker();

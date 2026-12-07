@@ -561,3 +561,14 @@ create table if not exists trivial_acierto (
   primary key (usuario_id, pregunta_id)
 );
 alter table trivial_acierto enable row level security;
+
+-- ── Tu cofrade (F-60; diseño y ampliación del modelo aprobados por Carlos el 07/12/2026) ──────────────
+-- El avatar de cada cuenta: papel, la hermandad que lo viste (y otras), la cara y los detalles elegidos.
+-- Es obligatorio al crear la cuenta. Se guarda como JSON validado por el servidor (backend/src/cofrade.ts);
+-- las hermandades van por su id de la API («la-macarena»). Se borra con la cuenta.
+create table if not exists cofrade (
+  usuario_id  uuid primary key references auth.users (id) on delete cascade,
+  datos       jsonb not null,
+  actualizado timestamptz not null default now()
+);
+alter table cofrade enable row level security;

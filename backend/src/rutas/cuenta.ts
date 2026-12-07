@@ -5,6 +5,7 @@ import { historias } from "./aportaciones.js";
 import { hermandadesYEdicion } from "./cofradias.js";
 import { alBorrarCuenta, datosDe as datosTrivial } from "../trivial/partidas.js";
 import { hermanoDe } from "../hermano.js";
+import { cofradeDe, guardarCofrade, validar as validarCofrade } from "../cofrade.js";
 import { datosDe as datosDia } from "../dia/dia.js";
 import { datosDe as datosAlbum } from "../album/album.js";
 import { verCargo } from "../cargo/puntos.js";
@@ -15,6 +16,8 @@ import { alBorrarCuenta as dejarCuadrillas, datosDe as datosCuadrillas } from ".
  *
  *   GET    /api/yo                   quién soy para el servidor
  *   GET    /api/yo/hermano           { numero, desde } tu número de hermano (F-54); numero null si no hay
+ *   GET    /api/yo/cofrade           tu cofrade (F-60), o null si aún no lo has creado
+ *   PUT    /api/yo/cofrade           guardarlo (al crear la cuenta, obligatorio; luego, retocarlo)
  *   GET    /api/yo/relaciones        { anio, seguidas: [id], vistas: [{ id, anio }] }
  *   GET    /api/yo/datos             todo lo tuyo, para descargarlo (P-23, RGPD art. 15 y 20)
  *   DELETE /api/yo                   eliminar la cuenta, al momento y sin vuelta atrás (P-24)
@@ -77,6 +80,34 @@ routerCuenta.get(
 );
 
 routerCuenta.get(
+  "/yo/cofrade",
+  exigirSesion,
+  ruta(async (_peticion, respuesta, usuario) => {
+    respuesta.set("Cache-Control", "no-store").json({ cofrade: await cofradeDe(usuario.id) });
+  }),
+);
+
+routerCuenta.put(
+  "/yo/cofrade",
+  exigirSesion,
+  ruta(async (peticion, respuesta, usuario) => {
+    const c = validarCofrade(peticion.body);
+    if (!c) {
+      respuesta.status(400).json({ error: "Falta el papel o la hermandad" });
+      return;
+    }
+    const { porSlug } = await hermandadesYEdicion();
+    if (c.hermandad && !porSlug.has(c.hermandad)) {
+      respuesta.status(400).json({ error: "Esa hermandad no está en Cofradar" });
+      return;
+    }
+    c.otras = c.otras.filter((h) => porSlug.has(h));
+    await guardarCofrade(usuario.id, c);
+    respuesta.json({ cofrade: c });
+  }),
+);
+
+routerCuenta.get(
   "/yo/relaciones",
   exigirSesion,
   ruta(async (_peticion, respuesta, usuario) => {
@@ -107,7 +138,7 @@ routerCuenta.get(
   ruta(async (_peticion, respuesta, usuario) => {
     const { porId } = await hermandadesYEdicion();
     const db = supabase();
-    const [cuenta, seguidas, vistas, nombres, aportaciones, trivial, hermano, preguntaDelDia, cuadrillas, aciertosSolo, cargo] = await Promise.all([
+    const [cuenta, seguidas, vistas, nombres, aportaciones, trivial, hermano, preguntaDelDia, cuadrillas, aciertosSolo, cargo, cofrade] = await Promise.all([
       db.auth.admin.getUserById(usuario.id),
       db.from("seguida").select("hermandad_id, creada").eq("usuario_id", usuario.id).order("creada"),
       db.from("vista").select("hermandad_id, anio, creada").eq("usuario_id", usuario.id).order("anio"),
@@ -123,6 +154,7 @@ routerCuenta.get(
       datosCuadrillas(usuario.id),
       datosAlbum(usuario.id),
       verCargo(usuario.id, new Date()),
+      cofradeDe(usuario.id),
     ]);
     for (const r of [seguidas, vistas, nombres, aportaciones]) if (r.error) throw r.error;
     if (cuenta.error) throw cuenta.error;
@@ -167,6 +199,8 @@ routerCuenta.get(
         trivial_en_solitario: aciertosSolo,
         // Tu cargo (F-58): los puntos de la calle (dar fe) y de la casa (trivial online y pregunta del día)
         cargo: { cargo: cargo.nombre, puntos: cargo.puntos, calle: cargo.calle, casa: cargo.casa },
+        // Tu cofrade (F-60): el avatar que montaste, tal cual se guarda
+        cofrade,
       });
   }),
 );

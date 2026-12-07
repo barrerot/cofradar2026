@@ -1,3 +1,5 @@
+import { useCofrade } from "../datos/cofrade";
+import { cargoEn, hermanoEn } from "../cofrade/nombres";
 import { Link } from "react-router-dom";
 import { Esqueleto } from "../componentes";
 import { Icono, PantallaSecundaria } from "../marco";
@@ -25,29 +27,32 @@ import { LineaCirio } from "./PreguntaDelDia";
 const TU_CARGO = "/mi-cofradar/cargo";
 
 function NumeroHermano({ h }: { h: Hermano }) {
+  const forma = useCofrade().cofrade?.forma;
   return (
     <p className="cf-mi-hermano">
-      Hermano nº <span className="cf-num">{miles(h.numero)}</span> de Cofradar · desde {mesDe(h.desde)}
+      {hermanoEn(forma)} nº <span className="cf-num">{miles(h.numero)}</span> de Cofradar · desde {mesDe(h.desde)}
     </p>
   );
 }
 
 function LineaTope({ cargo }: { cargo: Cargo }) {
+  const forma = useCofrade().cofrade?.forma;
   if (!cargo.tope || !cargo.siguiente) return null;
   return (
     <p className="cf-cargo-tope">
       <Icono nombre="informativo" tamano={20} />
-      <span>Para {cargo.siguiente.nombre}, al menos la mitad tiene que venir de la calle.</span>
+      <span>Para {cargoEn(cargo.siguiente.nombre, forma)}, al menos la mitad tiene que venir de la calle.</span>
     </p>
   );
 }
 
 /** 16 · 22 · La tarjeta de Mi Cofradar. Granate: es lo tuyo. */
 export function TarjetaCargo({ cargo, hermano }: { cargo: Cargo; hermano: Hermano | null }) {
-  const sig = cargo.siguiente;
+  const forma = useCofrade().cofrade?.forma;
+  const sig = cargo.siguiente ? { ...cargo.siguiente, nombre: cargoEn(cargo.siguiente.nombre, forma) } : null;
   const pc = sig && sig.faltan !== null ? Math.round((100 * (sig.desde - sig.faltan - cargo.desde)) / (sig.desde - cargo.desde)) : 100;
   return (
-    <Link to={TU_CARGO} className="cf-mi-progreso cf-mi-nivel cf-cargo-tarjeta" aria-label={`Tu progreso: ${cargo.nombre} en Cofradar, ${cargo.puntos} puntos`}>
+    <Link to={TU_CARGO} className="cf-mi-progreso cf-mi-nivel cf-cargo-tarjeta" aria-label={`Tu progreso: ${cargoEn(cargo.nombre, forma)} en Cofradar, ${cargo.puntos} puntos`}>
       <p className="rotulo">
         <span>Tu progreso</span>
         <Icono nombre="chevronDerecha" tamano={20} />
@@ -56,7 +61,7 @@ export function TarjetaCargo({ cargo, hermano }: { cargo: Cargo; hermano: Herman
         <span className="cf-num">{puntosEnTexto(cargo.puntos)}</span> puntos
       </p>
       <p className="nivel">
-        {cargo.nombre} <span className="en">en Cofradar</span>
+        {cargoEn(cargo.nombre, forma)} <span className="en">en Cofradar</span>
       </p>
       {hermano ? <NumeroHermano h={hermano} /> : null}
       <LineaCirio />
@@ -86,6 +91,7 @@ export function TarjetaCargo({ cargo, hermano }: { cargo: Cargo; hermano: Herman
 export function TuCargo({ estado }: { estado: EstadoJornada }) {
   const { usuario } = useSesion();
   const { cargo } = useCargo();
+  const forma = useCofrade().cofrade?.forma;
   return (
     <PantallaSecundaria
       registro="editorial"
@@ -101,7 +107,7 @@ export function TuCargo({ estado }: { estado: EstadoJornada }) {
         <div className="cf-cargo">
           <section className="cf-cargo-arriba">
             <h2 className="cf-cargo-nombre">
-              {cargo.nombre} en Cofradar
+              {cargoEn(cargo.nombre, forma)} en Cofradar
             </h2>
             <p className="cf-cargo-puntos cf-num">{puntosEnTexto(cargo.puntos)} puntos</p>
             <p className="cf-cargo-frase">{cargo.frase}</p>
@@ -121,7 +127,7 @@ export function TuCargo({ estado }: { estado: EstadoJornada }) {
                       {cual === "pasado" ? <Icono nombre="check" tamano={20} /> : cual === "tuyo" ? <span className="cf-cargo-punto" /> : null}
                     </span>
                     <span className="cf-cargo-escalon">
-                      <span>{n.nombre}</span>
+                      <span>{cargoEn(n.nombre, forma)}</span>
                       {cual === "tuyo" ? <span className="cf-cargo-tuyo">Tu cargo</span> : null}
                     </span>
                     <span className="cf-num">{puntosEnTexto(n.desde)}</span>
