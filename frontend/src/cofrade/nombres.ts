@@ -11,7 +11,8 @@ const PAPELES: Record<Papel, [string, string]> = {
   capataz: ["Capataz", "Capataz"],
   acolito: ["Acólito", "Acólita"],
   musico: ["Músico de banda", "Música de banda"],
-  mantilla: ["Mantilla", "Mantilla"],
+  // Ellas van de mantilla; ellos, de chaqueta (traje oscuro y medalla). Corrección de Carlos, 07/12/2026.
+  mantilla: ["De chaqueta", "Mantilla"],
   monaguillo: ["Monaguillo", "Monaguilla"],
   bulla: ["De bulla", "De bulla"],
   junta: ["De junta", "De junta"],
@@ -25,7 +26,7 @@ export const PAPEL_AMBOS: Record<Papel, string> = {
   capataz: "Capataz",
   acolito: "Acólito/a",
   musico: "Músico/a",
-  mantilla: "Mantilla",
+  mantilla: "Mantilla o chaqueta",
   monaguillo: "Monaguillo/a",
   bulla: "De bulla",
   junta: "De junta",

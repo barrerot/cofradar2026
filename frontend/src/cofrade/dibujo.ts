@@ -336,7 +336,9 @@ let cuenta = 0;
 export function svgCofrade(c: Cofrade, version: Version, opciones: { redondo?: boolean; conseguidos?: Set<string>; etiqueta?: string } = {}): string {
   const id = `c${++cuenta}`;
   const conseguidos = opciones.conseguidos ?? new Set<string>();
-  const cuerpo = version === "calle" ? deCalle(c, conseguidos) : c.papel === "nazareno" ? nazareno(c, id) : otroPapel(c, id);
+  // De chaqueta (el papel «mantilla» en masculino): traje oscuro, corbata y medalla, como de calle
+  const deChaqueta = c.papel === "mantilla" && c.forma !== "f";
+  const cuerpo = version === "calle" || deChaqueta ? deCalle(c, conseguidos) : c.papel === "nazareno" ? nazareno(c, id) : otroPapel(c, id);
   const etiqueta = (opciones.etiqueta ?? "Tu cofrade").replace(/[<>&"]/g, "");
   if (opciones.redondo) {
     // De hábito, el nazareno se encuadra con el capirote; los demás, por la cara
